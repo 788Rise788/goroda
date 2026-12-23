@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Города: копировать в один тап</title>
+<meta name="claude:search" content="Список городов по часовым поясам. Нажатие на город копирует его название. Есть поиск и отметки уже скопированных.">
+<style>
+:root{box-sizing:border-box;--bg:#f6f6f4;--card:#fff;--tx:#17171a;--mu:#6c6c72;--ok:#dcefe0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1d1d21;--tx:#f2f2f2;--mu:#9a9aa2;--ok:#1f3a27;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1d1d21;--tx:#f2f2f2;--mu:#9a9aa2;--ok:#1f3a27;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:12px}
+input,button{font:inherit;color:var(--tx);border:0;border-radius:10px;background:var(--card)}
+input{width:100%;padding:12px}
+h2{font-size:14px;color:var(--mu);margin:18px 0 8px}
+.c{display:flex;justify-content:space-between;gap:8px;width:100%;padding:13px 12px;margin-bottom:6px;text-align:left}
+.c span{color:var(--mu);font-size:13px;white-space:nowrap}
+.c.done{background:var(--ok)}
+.c[hidden],h2[hidden]{display:none}
+#r{margin-top:8px;padding:8px 12px;font-size:13px}
+#t{position:fixed;left:50%;bottom:0;transform:translateX(-50%);margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;white-space:nowrap}
+</style></head><body><main>
+<input id="q" placeholder="Найти город">
+<button id="r">Сбросить отметки</button>
+<div id="l"></div></main><div id="t" role="status"></div>
+<script>
+const D=[
+["UTC+3 — московское время","Арзамас 400,Архангельск 990,Балашиха 25,Батайск 960,Белгород 570,Брянск 350,Великий Новгород 490,Владикавказ 1 480,Владимир 180,Волгоград 910,Волгодонск 900,Волжский 900,Вологда 410,Воронеж 470,Грозный 1 500,Дзержинск 370,Евпатория 1 240,Ессентуки 1 350,Жуковский 35,Иваново 250,Йошкар-Ола 630,Казань 720,Калуга 160,Камышин 770,Керчь 1 160,Кисловодск 1 360,Ковров 240,Коломна 100,Королёв 20,Кострома 300,Красногорск 20,Краснодар 1 190,Курск 450,Липецк 370,Люберцы 20,Майкоп 1 250,Мурманск 1 480,Муром 280,Мытищи 20,Набережные Челны 920,Назрань 1 480,Нальчик 1 430,Невинномысск 1 270,Нижнекамск 900,Нижний Новгород 400,Новомосковск 200,Новороссийск 1 230,Новочебоксарск 610,Новочеркасск 950,Новошахтинск 900,Ногинск 50,Обнинск 100,Одинцово 20,Орёл 330,Орехово-Зуево 80,Пенза 560,Петрозаводск 700,Подольск 40,Псков 610,Пушкино 30,Пятигорск 1 360,Раменское 40,Реутов 20,Ростов-на-Дону 960,Рязань 180,Саранск 520,Севастополь 1 270,Северодвинск 990,Серпухов 90,Симферополь 1 230,Смоленск 370,Сочи 1 360,Ставрополь 1 230,Старый Оскол 500,Сыктывкар 1 000,Таганрог 950,Тамбов 420,Тверь 160,Тула 180,Чебоксары 600,Череповец 490,Черкесск 1 320,Шахты 910,Щёлково 30,Электросталь 50,Элиста 1 150,Ярославль 250,Воркута 1 750,Минеральные Воды 1 350,Великие Луки 450,Кстово 390,Кинешма 340,Шуя 250,Кузнецк 650,Заречный 570,Балашов 600,Борисоглебск 570,Губкин 500,Алексин 150,Щёкино 200,Клин 85,Дмитров 65,Ивантеевка 30,Лыткарино 25,Фрязино 25,Павловский Посад 60,Чехов 65,Дзержинский 20,Вязьма 210,Волжск 630,Белебей 1 000,Кумертау 1 200,Мелеуз 1 200,Сибай 1 400,Чистополь 800,Зеленодольск 700,Тихорецк 1 200"],
+["UTC+4 — Москва +1 час","Астрахань 1 270,Балаково 780,Димитровград 790,Самара 850,Саратов 730,Сызрань 760,Тольятти 800,Ульяновск 700,Энгельс 730,Новокуйбышевск 850,Чапаевск 850,Вольск 700"],
+["UTC+5 — Москва +2 часа","Березники 1 200,Златоуст 1 400,Екатеринбург 1 420,Ижевск 970,Каменск-Уральский 1 450,Копейск 1 500,Курган 1 730,Магнитогорск 1 400,Миасс 1 420,Нефтекамск 1 030,Нефтеюганск 2 050,Нижневартовск 2 300,Нижний Тагил 1 370,Новый Уренгой 2 350,Ноябрьск 2 250,Октябрьский 1 050,Оренбург 1 230,Орск 1 460,Пермь 1 150,Первоуральск 1 380,Салават 1 210,Стерлитамак 1 200,Сургут 2 140,Тюмень 1 720,Уфа 1 160,Ханты-Мансийск 1 900,Челябинск 1 490,Когалым 1 900,Мегион 2 000,Ишим 1 550,Шадринск 1 550,Ревда 1 380,Полевской 1 400,Верхняя Пышма 1 420,Тобольск 1 750,Лысьва 1 200,Воткинск 1 000,Глазов 970"],
+["UTC+6 — Москва +3 часа","Омск 2 230"],
+["UTC+7 — Москва +4 часа","Абакан 3 380,Барнаул 2 930,Бердск 2 820,Кемерово 2 990,Красноярск 3 350,Кызыл 3 660,Новокузнецк 3 120,Новосибирск 2 810,Норильск 2 880,Прокопьевск 3 090,Рубцовск 2 860,Северск 2 870,Томск 2 880,Белово 2 950,Канск 3 500,Ачинск 3 400,Лесосибирск 3 300,Минусинск 3 600,Юрга 2 900,Ленинск-Кузнецкий 3 000,Киселёвск 3 100,Анжеро-Судженск 3 000,Междуреченск 3 200,Зеленогорск 3 500,Тулун 3 900"],
+["UTC+8 — Москва +5 часов","Ангарск 4 160,Братск 3 840,Иркутск 4 200,Улан-Удэ 4 420,Усть-Илимск 3 700,Усолье-Сибирское 4 100"]];
+const K='goroda-done',l=document.getElementById('l'),t=document.getElementById('t');
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(K))||[])}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify([...done]))}catch(e){}};
+let timer;const say=m=>{t.textContent=m;t.style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>t.style.opacity=0,1300)};
+function old(s){const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+for(const [title,str] of D){
+const s=document.createElement('section'),h=document.createElement('h2');h.textContent=title;s.append(h);
+for(const item of str.split(',')){
+const [,name,km]=item.match(/^(\D+?) (\d[\d ]*)$/);
+const b=document.createElement('button');b.className='c'+(done.has(name)?' done':'');b.dataset.n=name;
+b.append(name);const sp=document.createElement('span');sp.textContent=km+' км';b.append(sp);
+b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(name)}catch(e){ok=old(name)}
+if(ok){done.add(name);save();b.classList.add('done');say('Скопировано: '+name)}else say('Не удалось скопировать')};
+s.append(b)}
+l.append(s)}
+const norm=s=>s.toLowerCase().replaceAll('ё','е');
+document.getElementById('q').oninput=e=>{const v=norm(e.target.value.trim());
+for(const s of l.children){let n=0;for(const b of s.querySelectorAll('.c')){b.hidden=!norm(b.dataset.n).includes(v);if(!b.hidden)n++}s.querySelector('h2').hidden=!n}};
+document.getElementById('r').onclick=()=>{done.clear();save();l.querySelectorAll('.done').forEach(b=>b.classList.remove('done'))};
+</script></body></html>
